@@ -1,0 +1,24 @@
+<h1>Todos os filmes</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Título</th>
+      <th>Classificação indicativa</th>
+      <th>Data de lançamento</th>
+      <th>Mais informações</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @movies.each do |movie| %>
+      <tr>
+        <td><%= movie.title %></td>
+        <td><%= movie.rating %></td>
+        <td><%= movie.release_date.strftime('%Y-%m-%d') if movie.release_date %></td>
+        <td><%= link_to "Mais sobre #{movie.title}", movie_path(movie) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<%= link_to 'Adicionar novo filme', new_movie_path %>

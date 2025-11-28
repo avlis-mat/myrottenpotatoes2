@@ -1,0 +1,63 @@
+<h2>Detalhes sobre <%= @movie.title %></h2>
+
+<ul>
+  <li>Classificação indicativa: <%= @movie.rating %></li>
+  <li>Lançado em: <%= @movie.release_date.strftime('%B %d, %Y') if @movie.release_date %></li>
+  <li><strong>Média de avaliações:</strong><%= @movie.average_rating %> ⭐
+    (<%= @movie.reviews_count %> <%= 'crítica'.pluralize(@movie.reviews_count) %>)
+  </li>
+</ul>
+
+<p><%= @movie.description %></p>
+
+<!-- Formulário para adicionar review -->
+<% if logged_in? %>
+  <h3>Adicionar Crítica</h3>
+  
+  <%= form_with model: [@movie, @movie.reviews.build] do |f| %>
+    <div>
+      <%= f.label :title, "Título" %>
+      <%= f.text_field :title, placeholder: "Título da sua crítica" %>
+    </div>
+    <div>
+      <%= f.label :rating, "Nota (1-5)" %>
+      <%= f.select :rating, (1..5).to_a %>
+    </div>
+    
+    <div>
+      <%= f.label :content, "Sua crítica" %>
+      <%= f.text_area :content, rows: 5 %>
+    </div>
+    
+    <%= f.submit "Publicar Crítica" %>
+  <% end %>
+<% else %>
+  <p><%= link_to "Faça login", login_path %> para adicionar uma crítica.</p>
+<% end %>
+
+<!-- Lista de reviews -->
+<h3>Críticas</h3>
+
+<% if @movie.reviews.any? %>
+  <% @movie.reviews.includes(:user).each do |review| %>
+    <div class="review">
+      <h4><%= review.title %></h4>
+      <p><strong><%= link_to review.user.username, user_path(review.user) %></strong> 
+         - <%= '⭐' * review.rating %> (<%= review.rating %>/5)</p>
+      <p><%= review.content %></p>
+      <p><small><%= review.created_at.strftime('%d/%m/%Y') %></small></p>
+      
+      <% if current_user == review.user %>
+        <%= button_to "Deletar minha crítica", review_path(review), 
+                      method: :delete, 
+                      data: { turbo_confirm: 'Tem certeza?' } %>
+      <% end %>
+    </div>
+    <hr>
+  <% end %>
+<% else %>
+  <p>Nenhuma crítica ainda. Seja o primeiro!</p>
+<% end %>
+
+<%= link_to 'Editar info', edit_movie_path(@movie) %>
+<%= link_to 'Voltar', movies_path %>
